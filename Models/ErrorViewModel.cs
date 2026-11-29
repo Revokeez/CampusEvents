@@ -1,4 +1,4 @@
-namespace CampusEventsls.Models;
+namespace CampusEvents.Models;
 
 public class ErrorViewModel
 {

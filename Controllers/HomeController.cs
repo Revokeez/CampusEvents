@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using CampusEventsls.Models;
+using CampusEvents.Models;
 
-namespace CampusEventsls.Controllers;
+namespace CampusEvents.Controllers;
 
 public class HomeController : Controller
 {
