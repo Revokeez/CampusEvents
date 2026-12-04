@@ -63,7 +63,13 @@
 
 						@if (User.IsInRole(RoleNames.Organizer))
 						{
-							<span class="role-label">Organizer</span>
+								<li>
+									<a class="site-nav-link"
+										asp-controller="Events"
+										asp-action="Manage">
+										Organizer Events
+									</a>
+								</li>
 						}
 
 						@if (User.IsInRole(RoleNames.Administrator))
