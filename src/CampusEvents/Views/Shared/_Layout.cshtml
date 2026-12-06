@@ -81,7 +81,11 @@
 
 						@if (User.IsInRole(RoleNames.Administrator))
 						{
-							<span class="role-label">Administrator</span>
+							<li>
+								<a class="site-nav-link" asp-controller="Admin" asp-action="Index">
+									Administration
+								</a>
+							</li>
 						}
 
 						<form asp-controller="Account"
