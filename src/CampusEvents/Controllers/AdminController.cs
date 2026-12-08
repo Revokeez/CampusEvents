@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-
+using CampusEvents.Services;
 namespace CampusEvents.Controllers;
 
 [Authorize(Roles = RoleNames.Administrator)]
@@ -85,33 +85,56 @@ public class AdminController : Controller
 	}
 
 	[HttpPost]
+    [Authorize(Roles = RoleNames.Administrator)]
 	[ValidateAntiForgeryToken]
-	public async Task<IActionResult> CancelEvent(int id, int? page, int? pageSize)
-	{
-		// Navigation state is untrusted and never influences cancellation authorization.
-		var returnPage = Math.Max(1, page.GetValueOrDefault(1));
-		var returnPageSize = pageSize.HasValue && AllowedPageSizes.Contains(pageSize.Value)
-			? pageSize.Value : DefaultPageSize;
-		var returnRoute = new { page = returnPage, pageSize = returnPageSize };
+    public async Task<IActionResult> Cancel(int id, int page, int pageSize)
+    {
+        var returnRoute = new
+        {
+            page,
+            pageSize
+        };
 
-		var eventItem = await _context.Events.FirstOrDefaultAsync(item => item.Id == id);
-		if (eventItem is null) return NotFound();
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
 
-		if (eventItem.Status != EventStatus.Published)
-		{
-			TempData["ErrorMessage"] = "Only a Published Event can be cancelled.";
-			return RedirectToAction(nameof(Events), returnRoute);
-		}
+        var eventItem = await EventWriteLock.LoadAsync(_context, id);
 
-		if (eventItem.StartDateTime <= _timeProvider.GetLocalNow().DateTime)
-		{
-			TempData["ErrorMessage"] = "A Published Event can be cancelled only before it starts.";
-			return RedirectToAction(nameof(Events), returnRoute);
-		}
+        if (eventItem is null)
+        {
+            await transaction.RollbackAsync();
+            return NotFound();
+        }
 
-		eventItem.Status = EventStatus.Cancelled;
-		await _context.SaveChangesAsync();
-		TempData["StatusMessage"] = $"{eventItem.Title} was cancelled by an Administrator.";
-		return RedirectToAction(nameof(Events), returnRoute);
-	}
+        if (eventItem.Status != EventStatus.Published)
+        {
+            await transaction.RollbackAsync();
+
+            TempData["ErrorMessage"] =
+                "Only a Published Event can be cancelled.";
+
+            return RedirectToAction(nameof(Events), returnRoute);
+        }
+
+        if (eventItem.StartDateTime <= _timeProvider.GetLocalNow().DateTime)
+        {
+            await transaction.RollbackAsync();
+
+            TempData["ErrorMessage"] =
+                "A Published Event can be cancelled only before it starts.";
+
+            return RedirectToAction(nameof(Events), returnRoute);
+        }
+
+        eventItem.Status = EventStatus.Cancelled;
+
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        TempData["StatusMessage"] =
+            $"{eventItem.Title} was cancelled by an Administrator.";
+
+        return RedirectToAction(nameof(Events), returnRoute);
+    }
+
 }

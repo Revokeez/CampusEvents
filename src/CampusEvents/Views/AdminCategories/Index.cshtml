@@ -39,6 +39,8 @@ else
                 <h2>@category.Name</h2>
                 <div class="event-actions">
                     <a asp-controller="AdminCategories" asp-action="Edit" asp-route-id="@category.Id" class="button-secondary">Edit</a>
+                    <a asp-controller="AdminCategories" asp-action="Delete" asp-route-id="@category.Id" class="button-danger">Delete</a>
+               
                 </div>
             </article>
 		}
