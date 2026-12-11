@@ -1030,7 +1030,7 @@ public class OrganizerEventHttpTests
 		await SignInAsync(admin, OwnerEmail);
 		var token = await FormTokenAsync(admin, "/Admin/Events");
 		var fields = new Dictionary<string, string> { ["__RequestVerificationToken"] = token };
-		var post = await SendFormAsync(admin, $"/Admin/CancelEvent/{eventId}", fields);
+		var post = await SendFormAsync(admin, $"/Admin/Cancel/{eventId}", fields);
 		Assert.Equal("/Admin/Events", Location(post).AbsolutePath);
 
 		await using var verify = database.CreateContext();
@@ -1052,7 +1052,7 @@ public class OrganizerEventHttpTests
 		using var admin = Browser(host);
 		await SignInAsync(admin, OwnerEmail);
 		var fields = new Dictionary<string, string>();
-		var refused = await SendFormAsync(admin, $"/Admin/CancelEvent/{eventId}", fields);
+		var refused = await SendFormAsync(admin, $"/Admin/Cancel/{eventId}", fields);
 		Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
 
 		var saved = await ReadEventAsync(database, eventId);
@@ -1086,7 +1086,7 @@ public class OrganizerEventHttpTests
 		await SignInAsync(admin, OwnerEmail);
 		var token = await FormTokenAsync(admin, "/Admin/Events");
 		var fields = new Dictionary<string, string> { ["__RequestVerificationToken"] = token };
-		var response = await SendFormAsync(admin, $"/Admin/CancelEvent/{id}", fields);
+		var response = await SendFormAsync(admin, $"/Admin/Cancel/{id}", fields);
 		Assert.Equal("/Admin/Events", Location(response).AbsolutePath);
 
 		var saved = await ReadEventAsync(database, id);

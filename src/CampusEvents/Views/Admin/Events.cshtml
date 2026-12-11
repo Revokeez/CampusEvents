@@ -74,7 +74,7 @@ else
 
 				@if (eventItem.Status == EventStatus.Published && eventItem.StartDateTime > now)
 				{
-					<form asp-controller="Admin" asp-action="CancelEvent" asp-route-id="@eventItem.Id"
+					<form asp-controller="Admin" asp-action="Cancel" asp-route-id="@eventItem.Id"
 						asp-route-page="@Model.CurrentPage" asp-route-pageSize="@Model.PageSize"
 						method="post" asp-antiforgery="true" class="event-action-form">
 						<button type="submit" class="button-danger">Cancel Event</button>
